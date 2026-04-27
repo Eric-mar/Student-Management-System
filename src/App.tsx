@@ -1,5 +1,3 @@
-import { useEffect } from "react"
-import { useTheme } from "./contexts/themeContext"
 import { Routes, Route } from "react-router-dom"
 
 import Nav from "./pages/Nav"

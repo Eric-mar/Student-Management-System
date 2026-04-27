@@ -1,23 +1,25 @@
-import { useState } from "react";
-import { useTheme } from "./contexts/themeContext";
-import { useNavigate } from "react-router-dom";
+import { useState } from "react"
+import { useTheme } from "./contexts/themeContext"
+import { useNavigate } from "react-router-dom"
+import { useAuth } from "./contexts/AuthContext"
 
 type FormType = {
-  fullname: string;
-  email: string;
-  phone: string;
-  course: string;
-};
+  fullname: string
+  email: string
+  phone: string
+  course: string
+}
 
 type ErrorType = {
-  fullname?: string;
-  email?: string;
-  phone?: string;
-  course?: string;
-};
+  fullname?: string
+  email?: string
+  phone?: string
+  course?: string
+}
 
 const RegisterForm = () => {
-  const { theme } = useTheme();
+  const { theme } = useTheme()
+  const { registerStudent } = useAuth() // 👈 IMPORTANT
   const navigate = useNavigate()
 
   const [formData, setFormData] = useState<FormType>({
@@ -25,9 +27,9 @@ const RegisterForm = () => {
     email: "",
     phone: "",
     course: "",
-  });
+  })
 
-  const [errors, setErrors] = useState<ErrorType>({});
+  const [errors, setErrors] = useState<ErrorType>({})
 
   const handleChange = (
     e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>
@@ -35,56 +37,56 @@ const RegisterForm = () => {
     setFormData({
       ...formData,
       [e.target.name]: e.target.value,
-    });
-  };
+    })
+  }
 
   const validate = (): ErrorType => {
-    let newErrors: ErrorType = {};
+    let newErrors: ErrorType = {}
 
     if (!formData.fullname.trim()) {
-      newErrors.fullname = "Full name is required";
+      newErrors.fullname = "Full name is required"
     }
 
     if (!formData.email.includes("@")) {
-      newErrors.email = "Valid email required";
+      newErrors.email = "Valid email required"
     }
 
     if (formData.phone.length < 10) {
-      newErrors.phone = "Phone must be at least 10 digits";
+      newErrors.phone = "Phone must be at least 10 digits"
     }
 
     if (!formData.course) {
-      newErrors.course = "Select a course";
+      newErrors.course = "Select a course"
     }
 
-    return newErrors;
-  };
-const handleSubmit = (e: React.FormEvent) => {
-  e.preventDefault();
+    return newErrors
+  }
 
-  const validationErrors = validate();
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault()
 
-  if (Object.keys(validationErrors).length > 0) {
-    setErrors(validationErrors);
-  } else {
-    const existing = JSON.parse(localStorage.getItem("students") || "[]");
+    const validationErrors = validate()
 
-    const updated = [...existing, formData];
+    if (Object.keys(validationErrors).length > 0) {
+      setErrors(validationErrors)
+      return
+    }
 
-    localStorage.setItem("students", JSON.stringify(updated));
+    // 🔥 THIS is now controlled by Context
+    registerStudent(formData)
 
-    alert("Student Registered Successfully!");
+    alert("Student Registered Successfully!")
 
     setFormData({
       fullname: "",
       email: "",
       phone: "",
       course: "",
-    });
+    })
 
-    navigate("/student");
+    // 🔥 route protection works from context now
+    navigate("/student")
   }
-};
 
   return (
     <div
@@ -125,7 +127,6 @@ const handleSubmit = (e: React.FormEvent) => {
           )}
         </div>
 
-      
         <div className="mb-4">
           <input
             type="email"
@@ -144,7 +145,6 @@ const handleSubmit = (e: React.FormEvent) => {
           )}
         </div>
 
-        {/* Phone */}
         <div className="mb-4">
           <input
             type="text"
@@ -163,7 +163,6 @@ const handleSubmit = (e: React.FormEvent) => {
           )}
         </div>
 
-       
         <div className="mb-4">
           <select
             name="course"
@@ -186,13 +185,12 @@ const handleSubmit = (e: React.FormEvent) => {
           )}
         </div>
 
-        {/* Submit */}
         <button className="w-full bg-blue-600 hover:bg-blue-700 text-white p-3 rounded-lg">
           Register
         </button>
       </form>
     </div>
-  );
-};
+  )
+}
 
-export default RegisterForm;
+export default RegisterForm
